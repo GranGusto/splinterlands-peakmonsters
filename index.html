@@ -67,6 +67,7 @@ footer{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.55}
     </div>
     <div class="filter-row">
       <label class="check"><input type="checkbox" id="hideNoPrice"> Fjern kort uden salgspris</label>
+      <label class="check"><input type="checkbox" id="regularFoilOnly"> Regular foil only</label>
       <label class="check"><input type="checkbox" id="hideNoPP"> Fjern kort uden PP</label>
       <input id="search" type="search" placeholder="Søg kortnavn…">
     </div>
@@ -126,6 +127,7 @@ function numPass(value, op, raw) {
 
 function filteredRows() {
   const hideNoPrice = $('hideNoPrice').checked;
+  const regularFoilOnly = $('regularFoilOnly').checked;
   const hideNoPP = $('hideNoPP').checked;
   const q = ($('search').value || '').trim().toLowerCase();
   const ppOp = $('ppOp').value, ppVal = $('ppVal').value;
@@ -133,6 +135,7 @@ function filteredRows() {
   return ROWS.filter(r => {
     const els = r.elements || [r.element];
     if (!els.some(e => state.selected.has(e))) return false;
+    if (regularFoilOnly && Number(r.foil) !== 0) return false;
     if (hideNoPrice && (r.price_usd === null || r.price_usd === undefined || r.price_usd <= 0)) return false;
     if (hideNoPP && (r.pp === null || r.pp === undefined)) return false;
     if (q && !String(r.name || '').toLowerCase().includes(q)) return false;
@@ -233,7 +236,7 @@ $('allElements').addEventListener('click', () => {
   else ELEMENT_LIST.forEach(e => state.selected.add(e));
   renderElements(); renderAll();
 });
-['hideNoPrice','hideNoPP','search','ppOp','ppVal','ppusdOp','ppusdVal'].forEach(id => {
+['hideNoPrice','regularFoilOnly','hideNoPP','search','ppOp','ppVal','ppusdOp','ppusdVal'].forEach(id => {
   $(id).addEventListener('input', renderAll);
   $(id).addEventListener('change', renderAll);
 });
